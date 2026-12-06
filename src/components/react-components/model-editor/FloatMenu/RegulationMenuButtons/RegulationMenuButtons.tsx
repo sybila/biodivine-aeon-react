@@ -20,7 +20,7 @@ type MOButtonInfo = {
 const RegulationMenuButtons: React.FC<RegulationMenuButtonsProps> = ({
   setHint,
   selectedRegulationIds,
-  liveModelServ,
+  regulationActionsServ,
   floatMenuStringsServ,
 
   regulationsStore,
@@ -93,11 +93,9 @@ const RegulationMenuButtons: React.FC<RegulationMenuButtonsProps> = ({
         iconSrc={observabilityInfo.icon}
         iconAlt={observabilityInfo.alt}
         onClick={() =>
-          liveModelServ.Regulations.toggleObservability(
+          regulationActionsServ.toggleRegulationObservability(
             regulationInfo.regulator,
-            regulationInfo.target,
-            true,
-            false
+            regulationInfo.target
           )
         }
         hintText={observabilityInfo.hint}
@@ -108,11 +106,9 @@ const RegulationMenuButtons: React.FC<RegulationMenuButtonsProps> = ({
         iconSrc={monotocityInfo.icon}
         iconAlt={monotocityInfo.alt}
         onClick={() =>
-          liveModelServ.Regulations.toggleMonotonicity(
+          regulationActionsServ.toggleRegulationMonocity(
             regulationInfo.regulator,
-            regulationInfo.target,
-            true,
-            false
+            regulationInfo.target
           )
         }
         hintText={monotocityInfo.hint}
@@ -122,9 +118,8 @@ const RegulationMenuButtons: React.FC<RegulationMenuButtonsProps> = ({
       <FloatMenuButton
         iconSrc={DeleteIcon}
         iconAlt="⌫"
-        onClick={() =>
-          liveModelServ.Regulations.removeRegulation(
-            true,
+        onClick={async () =>
+          await regulationActionsServ.removeRegulation(
             regulationInfo.regulator,
             regulationInfo.target
           )

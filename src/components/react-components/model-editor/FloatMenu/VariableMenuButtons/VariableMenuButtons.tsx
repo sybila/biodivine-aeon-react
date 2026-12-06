@@ -8,7 +8,6 @@ import type { VariableMenuButtonsProps } from './VariableMenuButtonsProps';
 const VariableMenuButtons: React.FC<VariableMenuButtonsProps> = ({
   setHint,
   selectedVariableId,
-  liveModelServ,
   modelEditorServ,
   floatMenuStringsServ,
 }) => {
@@ -36,10 +35,7 @@ const VariableMenuButtons: React.FC<VariableMenuButtonsProps> = ({
         iconSrc={DeleteIcon}
         iconAlt="D"
         onClick={async () =>
-          await liveModelServ.Variables.removeVariableWithWarnings(
-            selectedVariableId,
-            true
-          )
+          await modelEditorServ.removeVariable(selectedVariableId)
         }
         hintText={floatMenuStringsServ.removeVar()}
         setHintText={setHint}

@@ -7,44 +7,23 @@ import type { UpdateFunctionsState } from '../../../stores/LiveModel/UpdateFunct
 import type { VariablesStatus } from '../../../stores/LiveModel/VariablesStore/VariablesStatus';
 import type { ModelEditorStatus } from '../../../stores/ModelEditor/ModelEditorStatus';
 import type { ZustandStore } from '../../../stores/ZustandStoreType';
-import { isErr, ok } from '../../../types/result';
-import type {
-  ContentVisibleComponent,
-  MenuTabButton,
-  MenuTabTypeMENotNull,
-  RegulationVariables,
-  UpdateFunctionStatus,
-} from '../../../types/types';
+import type { UpdateFunctionStatus } from '../../../types/types';
 import type { LiveModelInt } from '../../global/LiveModel/LiveModelInt';
 import type { MessageInt } from '../../global/Message/MessageInt';
 import type { StringProviderInt } from '../../global/StringProvider/StringProviderInt';
 import type { ModelVisualizationInt } from '../ModelVisualization/ModelVisualizationInt';
+import ModelEditorBase from './ModelEditorBase/ModelEditorBase';
 import type { ModelEditorInt } from './ModelEditorInt';
+import RegulationActions from './RegulationActions/RegulationActions';
+import VariableActions from './VariableActions/VariableActions';
 
-/**
-    Responsible for managing the UI of the model editor, i.e. adding/removing variables and regulations, focusing
-    right elements when needed, etc.
-*/
-class ModelEditor implements ModelEditorInt {
-  // #region --- Properties + Constructor ---
+const Mixin = RegulationActions(VariableActions(ModelEditorBase));
 
-  /** Currently searched variable name in the ModelEditorTabContent.tsx component */
-  private variableSearch: string = '';
-
-  private modelVisualizationServ: ModelVisualizationInt;
-  private liveModelServ: LiveModelInt;
-  private stringProviderServ: StringProviderInt;
-  private messageServ: MessageInt;
-
-  private overlayWindowStore: ZustandStore<OverlayWindowState>;
-  private regulationStore: ZustandStore<RegulationsStatus>;
-  private variablesStore: ZustandStore<VariablesStatus>;
-  private updateFunctionsStore: ZustandStore<UpdateFunctionsState>;
-  private modelEditorStatusStore: ZustandStore<ModelEditorStatus>;
-  private helpHoverStore: ZustandStore<HelpHoverState>;
+class ModelEditor extends Mixin implements ModelEditorInt {
+  /* #region --- Constructor --- */
 
   constructor(
-    modelVisualization: ModelVisualizationInt,
+    modelVisualizationServ: ModelVisualizationInt,
     liveModelServ: LiveModelInt,
     stringProviderServ: StringProviderInt,
     messageServ: MessageInt,
@@ -56,222 +35,23 @@ class ModelEditor implements ModelEditorInt {
     modelEditorStatusStore: ZustandStore<ModelEditorStatus>,
     helpHoverStore: ZustandStore<HelpHoverState>
   ) {
-    this.modelVisualizationServ = modelVisualization;
-    this.liveModelServ = liveModelServ;
-    this.stringProviderServ = stringProviderServ;
-    this.messageServ = messageServ;
-
-    this.overlayWindowStore = overlayWindowStore;
-    this.regulationStore = regulationStore;
-    this.variablesStore = variablesStore;
-    this.updateFunctionsStore = updateFunctionsStore;
-    this.modelEditorStatusStore = modelEditorStatusStore;
-    this.helpHoverStore = helpHoverStore;
-  }
-
-  // #endregion
-
-  // #region --- Variable Search ---
-
-  public getVariableSearch() {
-    return this.variableSearch;
-  }
-
-  public setVariableSearch(name: string) {
-    this.variableSearch = name;
-  }
-
-  // #endregion
-
-  // #region --- Variable Actions ---
-
-  public addVariable() {
-    const newVariableId = this.liveModelServ.Variables.addVariable({
-      force: true,
-      addIntoUndoRedo: true,
-    });
-
-    if (!isErr(newVariableId) && newVariableId.value !== undefined) {
-      this.zoomOnVariable(newVariableId.value);
-    }
-  }
-
-  public changeVariableName(
-    id: number,
-    newName: string,
-    force: boolean = false
-  ) {
-    if (force || newName != '') {
-      const error = this.liveModelServ.Variables.renameVariable(
-        id,
-        newName,
-        true,
-        force
-      );
-
-      if (!force && isErr(error)) {
-        return error;
-      }
-
-      return ok(true);
-    }
-    return ok(false);
-  }
-
-  public async removeVariable(id: number) {
-    await this.liveModelServ.Variables.removeVariable(id, true);
-  }
-
-  // #endregion
-
-  // #region --- Regulation Actions ---
-
-  public toggleRegulationMonocity(regulatorId: number, targetId: number) {
-    this.liveModelServ.Regulations.toggleMonotonicity(
-      regulatorId,
-      targetId,
-      true,
-      false
+    super(
+      modelVisualizationServ,
+      liveModelServ,
+      stringProviderServ,
+      messageServ,
+      overlayWindowStore,
+      regulationStore,
+      variablesStore,
+      updateFunctionsStore,
+      modelEditorStatusStore,
+      helpHoverStore
     );
   }
 
-  public toggleRegulationObservability(regulatorId: number, targetId: number) {
-    this.liveModelServ.Regulations.toggleObservability(
-      regulatorId,
-      targetId,
-      true,
-      false
-    );
-  }
+  /* #endregion */
 
-  // #endregion
-
-  // #region --- Update Functions ---
-
-  public setUpdateFunction(id: number, updateFunction: string) {
-    const result = this.liveModelServ.UpdateFunctions.setUpdateFunction(
-      id,
-      updateFunction,
-      true,
-      false
-    );
-
-    return result;
-  }
-
-  // #endregion
-
-  // #region --- Model Info ---
-
-  public getModelStats() {
-    return this.liveModelServ.Export.stats();
-  }
-
-  public setModelDescription(description: string) {
-    this.liveModelServ.Info.setModelDescription(description, true, false);
-  }
-
-  public setModelName(name: string) {
-    this.liveModelServ.Info.setModelName(name, true, false);
-  }
-
-  // #endregion
-
-  // #region --- Cytoscape Actions ---
-
-  public hoverVariableCytoscape(id: number, turnOnHover: boolean) {
-    this.modelVisualizationServ.hoverNode(id, turnOnHover);
-  }
-
-  public hoverRegulationCytoscape(
-    regulation: RegulationVariables,
-    turnOnHover: boolean
-  ) {
-    this.modelVisualizationServ.hoverEdge(
-      regulation.regulator,
-      regulation.target,
-      turnOnHover
-    );
-  }
-
-  public zoomOnVariable(id: number) {
-    const variable = this.variablesStore.getState().variableFromId(id);
-
-    if (!variable) {
-      return;
-    }
-
-    this.modelVisualizationServ.fit([variable]);
-  }
-
-  // #endregion
-
-  // #region --- Menu Tab Actions ---
-
-  public openMenuTab(tabType: MenuTabTypeMENotNull) {
-    const button: MenuTabButton | undefined =
-      this.modelEditorStatusStore.getState().menuTabButtonsRef[tabType];
-
-    if (button) {
-      if (!button.isActive) {
-        button.click();
-      }
-      return true;
-    }
-
-    return false;
-  }
-
-  public async scrollVariableIntoView(variableId: number) {
-    if (!this.openMenuTab('Model Editor')) {
-      console.warn(
-        'Error: Could not open Model Editor menu tab to scroll variable into view. Missing menu tab button reference'
-      );
-    } else {
-      await new Promise((resolve) => setTimeout(resolve, 15));
-      this.modelEditorStatusStore.getState().setScrollToVariable(variableId);
-    }
-  }
-
-  // #endregion
-
-  // #region --- Utilities Menu Actions ----
-
-  public openUtilitiesMenu() {
-    const reference: ContentVisibleComponent | null =
-      this.modelEditorStatusStore.getState().utilitiesMenuRef;
-
-    if (reference === null) {
-      console.warn(
-        'Error: Could not open the Model Editor Utilities Menu. Missing reference.'
-      );
-
-      return;
-    }
-
-    reference.contentVisible = true;
-  }
-
-  public focusOnGlobalSearch() {
-    const searchReference =
-      this.modelEditorStatusStore.getState().globalSearchRef;
-
-    if (!searchReference) {
-      console.warn(
-        'Error: Could not focus on the global search text input. Missing reference.'
-      );
-
-      return;
-    }
-
-    this.openUtilitiesMenu();
-
-    searchReference.focus();
-  }
-
-  // #endregion
-
-  // #region --- Open Content Overlay Windows ---
+  /* #region --- Open Content Overlay Windows --- */
 
   public openChangeVarNameWindow(varId: number) {
     if (varId === undefined) return;
@@ -350,7 +130,7 @@ class ModelEditor implements ModelEditorInt {
     });
   }
 
-  // #endregion
+  /* #endregion */
 }
 
 export default ModelEditor;

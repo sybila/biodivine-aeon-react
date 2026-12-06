@@ -178,6 +178,7 @@ class LiveModel implements LiveModelInt {
     );
     this.Regulations = new RegulationsLM(
       this,
+      this.warningServ,
       regulationsStore,
       variablesStore,
       modelUndoRedoStore

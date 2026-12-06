@@ -4,7 +4,6 @@ import RegulationMenuButtons from './RegulationMenuButtons/RegulationMenuButtons
 import VariableMenuButtons from './VariableMenuButtons/VariableMenuButtons';
 
 const FloatMenu: React.FC<FloatMenuProps> = ({
-  liveModelServ,
   modelEditorServ,
   floatMenuStringsServ,
 
@@ -38,7 +37,7 @@ const FloatMenu: React.FC<FloatMenuProps> = ({
           <RegulationMenuButtons
             setHint={setCurrentHint}
             selectedRegulationIds={floatingMenuInfo.itemInfo.regulationIds}
-            liveModelServ={liveModelServ}
+            regulationActionsServ={modelEditorServ}
             floatMenuStringsServ={floatMenuStringsServ}
             regulationsStore={regulationsStore}
           />
@@ -46,7 +45,6 @@ const FloatMenu: React.FC<FloatMenuProps> = ({
           <VariableMenuButtons
             setHint={setCurrentHint}
             selectedVariableId={floatingMenuInfo.itemInfo.id}
-            liveModelServ={liveModelServ}
             floatMenuStringsServ={floatMenuStringsServ}
             modelEditorServ={modelEditorServ}
           />

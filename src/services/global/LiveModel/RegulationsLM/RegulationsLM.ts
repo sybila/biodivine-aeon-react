@@ -4,6 +4,7 @@ import type { UndoRedoState } from '../../../../stores/UndoRedo/UndoRedoState';
 import type { ZustandStore } from '../../../../stores/ZustandStoreType';
 import { err, ok } from '../../../../types/result';
 import { EdgeMonotonicity, type Regulation } from '../../../../types/types';
+import type { WarningInt } from '../../Warning/WarningInt';
 import type { LiveModelInt } from '../LiveModelInt';
 import type { RegulationsLMInt } from './RegulationsLMInt';
 
@@ -29,6 +30,7 @@ class RegulationsLM implements RegulationsLMInt {
     };
 
   private liveModel: LiveModelInt;
+  private warningServ: WarningInt;
 
   private regulationsStore: ZustandStore<RegulationsStatus>;
   private variablesStore: ZustandStore<VariablesStatus>;
@@ -36,12 +38,14 @@ class RegulationsLM implements RegulationsLMInt {
 
   constructor(
     liveModel: LiveModelInt,
+    warningServ: WarningInt,
 
     regulationsStore: ZustandStore<RegulationsStatus>,
     variablesStore: ZustandStore<VariablesStatus>,
     modelUndoRedoStore: ZustandStore<UndoRedoState>
   ) {
     this.liveModel = liveModel;
+    this.warningServ = warningServ;
 
     this.regulationsStore = regulationsStore;
     this.variablesStore = variablesStore;
@@ -174,6 +178,36 @@ class RegulationsLM implements RegulationsLMInt {
     }
 
     return ok(true);
+  }
+
+  public async removeRegulationWithWarnings(
+    regulatorId: number,
+    targetId: number
+  ) {
+    const regulation = this.regulationsStore
+      .getState()
+      .getRegulationId(regulatorId, targetId);
+
+    if (!regulation || !this.liveModel.modelCanBeModified()) return ok(false);
+
+    const missingNamePlaceholder = 'Unknown Variable';
+    const regulatorVarName =
+      this.variablesStore.getState().getVariableName(regulation.regulator) ??
+      missingNamePlaceholder;
+    const targetVarName =
+      this.variablesStore.getState().getVariableName(regulation.target) ??
+      missingNamePlaceholder;
+
+    if (
+      !(await this.warningServ.addRemoveRegulationWarning(
+        regulatorVarName,
+        targetVarName
+      ))
+    ) {
+      return ok(false);
+    }
+
+    return this.removeRegulation(true, regulatorId, targetId, false);
   }
 
   public regulationChanged(regulation: Regulation) {

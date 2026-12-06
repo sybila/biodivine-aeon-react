@@ -63,6 +63,21 @@ export interface RegulationsLMInt {
     force?: boolean
   ): Result<boolean>;
 
+  /** Removes regulation and displays warnings if necessary
+   *  Shows warnings if there are existing results or if the user needs to confirm variable removal.
+   *  If operation was succesful, automatically adds it into Undo/Redo stack.
+   * @param regulatorId - The unique identifier for the source variable in the model.
+   * @param targetId - The unique identifier for the regulated variable in the model.
+   * @returns A Promise containing `Result` object detailing the outcome of the operation.
+   * - If the operation is successful, returns a `Success` object with `true`.
+   * - If the operation is blocked, returns a `Success` object with `false`.
+   * - If an error occurs, returns an `Err` object containing an error message.
+   */
+  removeRegulationWithWarnings(
+    regulatorId: number,
+    targetId: number
+  ): Promise<Result<boolean>>;
+
   /**
    * Runs operations that should be executed on every regulation change. (e.g., forces revalidation of update functions)
    * @param regulation - The regulation that was updated.

@@ -60,8 +60,8 @@ const VariableInfo: React.FC<VariableInfoProps> = ({
       contActiveBorder="2px var(--color-secondary-border) solid"
       contHoverBorder="2px var(--color-secondary-border) dashed"
       contBorder="2px var(--color-secondary-light) solid"
-      buttonColor='var(--color-tertiary-buttons)'
-      buttonHoverColor='var(--color-tertiary-buttons-hover)'
+      buttonColor="var(--color-tertiary-buttons)"
+      buttonHoverColor="var(--color-tertiary-buttons-hover)"
       hover={hoverVariable}
       active={selectedVariable}
       handleMouseEnter={() => modelEditorServ.hoverVariableCytoscape(id, true)}
@@ -171,7 +171,7 @@ const VariableInfo: React.FC<VariableInfoProps> = ({
               )
           }
           onMouseLeave={() => helpHoverStore.getState().clear()}
-        ></IconButtonReact>
+        />
       </section>
 
       <DotHeaderReact
@@ -187,8 +187,8 @@ const VariableInfo: React.FC<VariableInfoProps> = ({
         <RegulationInfoList
           minListHeight="100px"
           maxListHeight="100px"
-          listWidth='100%'
-          rowFontSize='17px'
+          listWidth="100%"
+          rowFontSize="17px"
           variableRegulations={regulations}
           hoverRegulation={hoverRegulation}
           selectedRegulatorIds={selectedRegulatorIds}
