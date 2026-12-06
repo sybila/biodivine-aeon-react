@@ -5,7 +5,6 @@ import type { ModelEditorInt } from '../../../../../services/model-editor/ModelE
 export type VariableMenuButtonsProps = {
   setHint: (text: string) => void;
   selectedVariableId: number;
-  liveModelServ: LiveModelInt;
   modelEditorServ: ModelEditorInt;
   floatMenuStringsServ: EditorFloatMenuInt;
 };

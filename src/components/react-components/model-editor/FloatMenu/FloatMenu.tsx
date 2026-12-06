@@ -46,7 +46,6 @@ const FloatMenu: React.FC<FloatMenuProps> = ({
           <VariableMenuButtons
             setHint={setCurrentHint}
             selectedVariableId={floatingMenuInfo.itemInfo.id}
-            liveModelServ={liveModelServ}
             floatMenuStringsServ={floatMenuStringsServ}
             modelEditorServ={modelEditorServ}
           />

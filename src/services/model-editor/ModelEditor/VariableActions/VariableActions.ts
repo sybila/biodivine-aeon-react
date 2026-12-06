@@ -43,7 +43,7 @@ function VariableActions<TBase extends Constructor<ModelEditorBaseInt>>(
     }
 
     public async removeVariable(id: number) {
-      await this.liveModelServ.Variables.removeVariable(id, true);
+      await this.liveModelServ.Variables.removeVariableWithWarnings(id, true);
     }
 
     /* #endregion */
