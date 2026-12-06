@@ -6,11 +6,7 @@ import type { VariablesStatus } from '../../../../stores/LiveModel/VariablesStor
 import type { ModelEditorStatus } from '../../../../stores/ModelEditor/ModelEditorStatus';
 import type { ZustandStore } from '../../../../stores/ZustandStoreType';
 import type { Result } from '../../../../types/result';
-import type {
-  MenuTabTypeMENotNull,
-  ModelStats,
-  RegulationVariables,
-} from '../../../../types/types';
+import type { MenuTabTypeMENotNull, ModelStats } from '../../../../types/types';
 import type { LiveModelInt } from '../../../global/LiveModel/LiveModelInt';
 import type { MessageInt } from '../../../global/Message/MessageInt';
 import type { StringProviderInt } from '../../../global/StringProvider/StringProviderInt';
@@ -47,14 +43,6 @@ export interface ModelEditorBaseInt {
 
   // #endregion
 
-  // #region --- Regulation Actions ---
-
-  toggleRegulationMonocity(regulatorId: number, targetId: number): void;
-
-  toggleRegulationObservability(regulatorId: number, targetId: number): void;
-
-  // #endregion
-
   // #region --- Update Functions ---
 
   /**
@@ -76,18 +64,6 @@ export interface ModelEditorBaseInt {
 
   /** Sets the model name in the LiveModel */
   setModelName(name: string): void;
-
-  // #endregion
-
-  // #region --- Cytoscape Actions ---
-
-  /** Toggles hover state on a edge node in the CytoscapeMe canvas.
-   * If `turnOnHover` is true, it starts the hover effect; if false, it ends it.
-   */
-  hoverRegulationCytoscape(
-    regulation: RegulationVariables,
-    turnOnHover: boolean
-  ): void;
 
   // #endregion
 

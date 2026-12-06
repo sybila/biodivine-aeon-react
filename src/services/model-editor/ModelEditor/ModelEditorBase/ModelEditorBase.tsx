@@ -9,7 +9,6 @@ import type {
   ContentVisibleComponent,
   MenuTabButton,
   MenuTabTypeMENotNull,
-  RegulationVariables,
 } from '../../../../types/types';
 import type { LiveModelInt } from '../../../global/LiveModel/LiveModelInt';
 import type { MessageInt } from '../../../global/Message/MessageInt';
@@ -75,28 +74,6 @@ class ModelEditorBase implements ModelEditorBaseInt {
 
   // #endregion
 
-  // #region --- Regulation Actions ---
-
-  public toggleRegulationMonocity(regulatorId: number, targetId: number) {
-    this.liveModelServ.Regulations.toggleMonotonicity(
-      regulatorId,
-      targetId,
-      true,
-      false
-    );
-  }
-
-  public toggleRegulationObservability(regulatorId: number, targetId: number) {
-    this.liveModelServ.Regulations.toggleObservability(
-      regulatorId,
-      targetId,
-      true,
-      false
-    );
-  }
-
-  // #endregion
-
   // #region --- Update Functions ---
 
   public setUpdateFunction(id: number, updateFunction: string) {
@@ -124,21 +101,6 @@ class ModelEditorBase implements ModelEditorBaseInt {
 
   public setModelName(name: string) {
     this.liveModelServ.Info.setModelName(name, true, false);
-  }
-
-  // #endregion
-
-  // #region --- Cytoscape Actions ---
-
-  public hoverRegulationCytoscape(
-    regulation: RegulationVariables,
-    turnOnHover: boolean
-  ) {
-    this.modelVisualizationServ.hoverEdge(
-      regulation.regulator,
-      regulation.target,
-      turnOnHover
-    );
   }
 
   // #endregion

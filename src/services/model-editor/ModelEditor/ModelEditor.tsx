@@ -14,9 +14,10 @@ import type { StringProviderInt } from '../../global/StringProvider/StringProvid
 import type { ModelVisualizationInt } from '../ModelVisualization/ModelVisualizationInt';
 import ModelEditorBase from './ModelEditorBase/ModelEditorBase';
 import type { ModelEditorInt } from './ModelEditorInt';
+import RegulationActions from './RegulationActions/RegulationActions';
 import VariableActions from './VariableActions/VariableActions';
 
-const Mixin = VariableActions(ModelEditorBase);
+const Mixin = RegulationActions(VariableActions(ModelEditorBase));
 
 class ModelEditor extends Mixin implements ModelEditorInt {
   /* #region --- Constructor --- */

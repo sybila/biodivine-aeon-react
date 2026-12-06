@@ -1,10 +1,11 @@
 import type { ModelEditorBaseInt } from './ModelEditorBase/ModelEditorBaseInt';
+import type { RegulationActionsInt } from './RegulationActions/RegulationActionsInt';
 import type { VariableActionsInt } from './VariableActions/VariableActionsInt';
 
 /**
  * Interface for ModelEditor service that is used to manage the state of the ModelEditor page.
  **/
-export interface ModelEditorInt extends ModelEditorBaseInt, VariableActionsInt {
+export interface ModelEditorInt extends ModelEditorBaseInt, VariableActionsInt, RegulationActionsInt {
   /* #region --- Open Content Overlay Windows --- */
 
   /** Opens the "Change Variable Name" overlay window.
