@@ -12,7 +12,6 @@ import ModelEditorVariableTable from './ModelEditorVariableTable/ModelEditorVari
 import ModelName from './ModelName/ModelName';
 
 const ModelEditorTabContent: React.FC<ModelEditorTabContentProps> = ({
-  liveModelServ,
   modelEditorServ,
   searchAndFilterHelpersServ,
   messageServ,

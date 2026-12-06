@@ -13,7 +13,6 @@ import type { TabsState } from '../../../../stores/Navigation/TabState';
 import type { ZustandStore } from '../../../../stores/ZustandStoreType';
 
 export type ModelEditorTabContentProps = {
-  liveModelServ: LiveModelInt;
   modelEditorServ: ModelEditorInt;
   searchAndFilterHelpersServ: SearchAndFilterHelpersInt;
   messageServ: MessageInt;
