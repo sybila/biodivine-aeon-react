@@ -107,6 +107,16 @@ class Warning implements WarningInt {
       );
   }
 
+  public addRemoveRegulationWarning(
+    regulatorName: string,
+    targetName: string
+  ): Promise<boolean> {
+    return this.addWaiterFunctionWarning(
+      `Are you sure you want to remove the regulation between '${regulatorName}' and '${targetName}'? This will also update all associated update functions.`,
+      () => {}
+    );
+  }
+
   // #endregion
 
   // #region --- Model Modification Warning ---

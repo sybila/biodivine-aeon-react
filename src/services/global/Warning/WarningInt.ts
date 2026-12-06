@@ -39,6 +39,16 @@ export interface WarningInt {
     createFunction: () => void
   ): void;
 
+  /** Adds a warning about removing a regulation and updating all associated update functions.
+   *  @param regulatorName: string - The name of the regulations regulator (source) variable,
+     @param targetName: string - The name of the regulations target variable,
+   *  Returns a promise that resolves to true if the user proceeds, false otherwise.
+   */
+  addRemoveRegulationWarning(
+    regulatorName: string,
+    targetName: string
+  ): Promise<boolean>;
+
   // #endregion
 
   // #region --- Model Modification Warning ---
