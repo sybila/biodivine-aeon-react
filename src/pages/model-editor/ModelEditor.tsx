@@ -309,7 +309,6 @@ const ModelEditor: React.FC<ModelEditorProps> = ({
       </ContentTab>
 
       <FloatMenu
-        liveModelServ={liveModelServ}
         modelEditorServ={modelEditorServ}
         floatMenuStringsServ={
           pageStringProviderServ.OtherStrings.EditorFloatMenu

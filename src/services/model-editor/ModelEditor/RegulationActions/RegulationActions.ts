@@ -30,6 +30,13 @@ function RegulationActions<TBase extends Constructor<ModelEditorBaseInt>>(
       );
     }
 
+    public async removeRegulation(regulatorId: number, targetId: number) {
+      return await this.liveModelServ.Regulations.removeRegulationWithWarnings(
+        regulatorId,
+        targetId
+      );
+    }
+
     /* #endregion */
 
     /* #region --- Visualization Actions --- */
