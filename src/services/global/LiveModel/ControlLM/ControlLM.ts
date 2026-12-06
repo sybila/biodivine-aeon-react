@@ -2,7 +2,7 @@ import type { ControlStatus } from '../../../../stores/LiveModel/ControlStore/Co
 import type { VariablesStatus } from '../../../../stores/LiveModel/VariablesStore/VariablesStatus';
 import type { UndoRedoState } from '../../../../stores/UndoRedo/UndoRedoState';
 import type { ZustandStore } from '../../../../stores/ZustandStoreType';
-import { err, isErr, ok } from '../../../../types/result';
+import { err, isErr, ok, type Result } from '../../../../types/result';
 import {
   PHENOTYPE_STATUS,
   type ControlEnabledVars,
@@ -103,6 +103,104 @@ class ControlLM implements ControlLMInt {
         'Error running phenotype/control-enabled change callbacks: ' + error
       );
     }
+  }
+
+  private changePhenotypeByIdBulkDifferentPhenotypes(
+    variables: Array<{
+      varId: number;
+      phenotypeValue: PhenotypeStatus;
+    }>,
+    force: boolean = false,
+    phenotypeId?: number
+  ): Result<boolean> {
+    let wasSuccesful = true;
+
+    variables.forEach((variable) => {
+      const result = this.changePhenotypeById(
+        variable.varId,
+        variable.phenotypeValue,
+        false,
+        force,
+        phenotypeId
+      );
+
+      if (isErr(result) || !result.value) {
+        wasSuccesful = false;
+      }
+    });
+
+    return wasSuccesful
+      ? ok(true)
+      : err('Failed to change phenotype for some od the variables.');
+  }
+
+  public changePhenotypeByIdBulk(
+    ids: Set<number>,
+    phenotype: PhenotypeStatus,
+    addIntoUndoRedo: boolean,
+    force: boolean = false,
+    phenotypeId?: number
+  ) {
+    if (!force && !this.liveModel.modelCanBeModified('Control')) {
+      return ok(false);
+    }
+
+    const successfulVars: Array<{
+      varId: number;
+      phenotypeValue: PhenotypeStatus;
+    }> = new Array();
+
+    const successfulVarIds: Set<number> = new Set();
+
+    ids.forEach((variableId) => {
+      const oldPhenotype = this.controlStore
+        .getState()
+        .getVariablePhenotype(variableId, phenotypeId);
+
+      const result = this.changePhenotypeById(
+        variableId,
+        phenotype,
+        false,
+        force,
+        phenotypeId
+      );
+
+      if (!isErr(result)) {
+        successfulVars.push({
+          varId: variableId,
+          phenotypeValue: oldPhenotype ?? PHENOTYPE_STATUS.NotInPhenotype,
+        });
+        successfulVarIds.add(variableId);
+      }
+    });
+
+    if (addIntoUndoRedo) {
+      this.modelUndoRedoStore.getState().addOperation({
+        undo: () => {
+          return this.changePhenotypeByIdBulkDifferentPhenotypes(
+            successfulVars,
+            true,
+            phenotypeId
+          );
+        },
+        redo: () => {
+          return this.changePhenotypeByIdBulk(
+            successfulVarIds,
+            phenotype ?? PHENOTYPE_STATUS.NotInPhenotype,
+            false,
+            false
+          );
+        },
+        onRedoSuccess:
+          'Phenotype status successfully changed for multiple of variables.',
+        onUndoSuccess:
+          'Phenotype status successfully changed for multiple of variables.',
+        onRedoFailErrorPrefix: 'Failed to reaply bulk phenotype status change.',
+        onUndoFailErrorPrefix: 'Failed to undo bulk phenotype status change.',
+      });
+    }
+
+    return ok(true);
   }
 
   public changePhenotypeById(

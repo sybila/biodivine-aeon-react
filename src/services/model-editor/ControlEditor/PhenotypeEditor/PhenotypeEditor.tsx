@@ -130,14 +130,8 @@ class PhenotypeEditor extends ControlEditor implements PhenotypeEditorInt {
     selectedVariables: Set<number>,
     phenotype: PhenotypeStatus
   ) {
-    selectedVariables.forEach((variableId) => {
-      const variable = this.variablesStore
-        .getState()
-        .variableFromId(variableId);
-      if (!variable) return;
 
-      this.changePhenotype(variableId, phenotype);
-    });
+   this.liveModelServ.Control.changePhenotypeByIdBulk(selectedVariables, phenotype, true, false);
   }
 
   // #endregion
