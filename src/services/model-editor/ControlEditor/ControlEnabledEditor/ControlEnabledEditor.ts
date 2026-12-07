@@ -64,17 +64,12 @@ class ControlEnabledEditor
     selectedVariables: Set<number>,
     controlEnabled: boolean
   ) {
-    selectedVariables.forEach((variableId) => {
-      const variable = this.variablesStore
-        .getState()
-        .variableFromId(variableId);
-      if (!variable) return;
-
-      this.messageServ.showFromResult(
-        this.changeControlEnabled(variableId, controlEnabled),
-        `Failed to change control-enabled state for ${variable.name}`
-      );
-    });
+    this.liveModelServ.Control.changeControlEnabledByIdBulk(
+      selectedVariables,
+      controlEnabled,
+      true,
+      false
+    );
   }
 }
 

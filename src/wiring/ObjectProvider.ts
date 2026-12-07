@@ -95,12 +95,21 @@ class ObjectProviderClass implements ObjectProviderInt {
     );
 
     this.runOnStartup();
+    this.setupLiveModelCallbacks();
   }
 
   /** Runs functions which should run right after the startup of the application. */
   private runOnStartup() {
     /** Attempt to establish a connection to the compute engine on application startup. */
     this.GlobalServicesProvider.computationManagerServ.tryToConnect();
+  }
+
+  /** Adds callbacks for operations in the Live Model service */
+  private setupLiveModelCallbacks() {
+    /** Clear model editor undo/redo store on import. */
+    this.GlobalServicesProvider.liveModelServ.Import.addOnImportCallback(() =>
+      this.StoresProvider.modelUndoRedoStore.getState().clear()
+    );
   }
 }
 
