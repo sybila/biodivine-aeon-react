@@ -79,6 +79,25 @@ export interface ControlLMInt {
   ): Result<boolean>;
 
   /**
+   * Changes the control-enabled status for a multiple variables in the specified phenotype.
+   *
+   * @param ids - Set containing the identifiers of the variables to change.
+   * @param controlEnabled - The new control-enabled status to set.
+   * @param addIntoUndoRedo - Whether to add this change to the undo/redo stack.
+   * @param force - Whether to force the change even if it blocks certain conditions.
+   * @returns An `Ok` result with `true` if the control-enabled status was successfully changed,
+   * 'Ok' result with `false` if the operation was blocked (shouldn't happen when force is set to true)
+   * or an `Err` result with an error message if there was an issue.
+   */
+  changeControlEnabledByIdBulk(
+    ids: Set<number>,
+    controlEnabled: boolean,
+    addIntoUndoRedo: boolean,
+    force: boolean
+  ): Result<boolean>;
+
+  /**
+  /**
    * Changes the control-enabled status of a variable by its ID.
    *
    * @param id - The ID of the variable whose control-enabled status is to be changed.

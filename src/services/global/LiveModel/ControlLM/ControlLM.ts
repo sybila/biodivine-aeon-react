@@ -131,7 +131,7 @@ class ControlLM implements ControlLMInt {
 
     return wasSuccesful
       ? ok(true)
-      : err('Failed to change phenotype for some od the variables.');
+      : err('Failed to change phenotype for some of the variables.');
   }
 
   public changePhenotypeByIdBulk(
@@ -254,6 +254,103 @@ class ControlLM implements ControlLMInt {
           'Failed to change phenotype status for the variable.',
         onUndoFailErrorPrefix:
           'Failed to change phenotype status for the variable.',
+      });
+    }
+
+    return ok(true);
+  }
+
+  private changeControlEnabledByIdBulkDifferentControlEnabled(
+    variables: Array<{
+      varId: number;
+      controlEnabledValue: boolean;
+    }>,
+    force: boolean = false
+  ): Result<boolean> {
+    let wasSuccesful = true;
+
+    variables.forEach((variable) => {
+      const result = this.changeControlEnabledById(
+        variable.varId,
+        variable.controlEnabledValue,
+        false,
+        force
+      );
+
+      if (isErr(result) || !result.value) {
+        wasSuccesful = false;
+      }
+    });
+
+    return wasSuccesful
+      ? ok(true)
+      : err(
+          'Failed to change control enabled state for some of the variables.'
+        );
+  }
+
+  public changeControlEnabledByIdBulk(
+    ids: Set<number>,
+    controlEnabled: boolean,
+    addIntoUndoRedo: boolean,
+    force: boolean = false
+  ) {
+    if (!force && !this.liveModel.modelCanBeModified('Control')) {
+      return ok(false);
+    }
+
+    const successfulVars: Array<{
+      varId: number;
+      controlEnabledValue: boolean;
+    }> = new Array();
+
+    const successfulVarIds: Set<number> = new Set();
+
+    ids.forEach((variableId) => {
+      const oldControlEnabled = this.controlStore
+        .getState()
+        .getVariableControlEnabled(variableId);
+
+      const result = this.changeControlEnabledById(
+        variableId,
+        controlEnabled,
+        false,
+        force
+      );
+
+      if (!isErr(result)) {
+        successfulVars.push({
+          varId: variableId,
+          controlEnabledValue: oldControlEnabled ?? true,
+        });
+        successfulVarIds.add(variableId);
+      }
+    });
+
+    if (addIntoUndoRedo) {
+      this.modelUndoRedoStore.getState().addOperation({
+        undo: () => {
+          return this.changeControlEnabledByIdBulkDifferentControlEnabled(
+            successfulVars,
+            true
+          );
+        },
+        redo: () => {
+          return this.changeControlEnabledByIdBulk(
+            successfulVarIds,
+            controlEnabled ?? true,
+            false,
+            false
+          );
+        },
+        onRedoSuccess:
+          'Control-Enabled state successfully changed for multiple of variables.',
+        onUndoSuccess:
+          'Control-Enabled state successfully changed for multiple of variables.',
+        onRedoFailErrorPrefix:
+          'Failed to reaply bulk Control-Enabled status change.',
+        onUndoFailErrorPrefix:
+          'Failed to undo bulk Control-Enabled status change.',
       });
     }
 
